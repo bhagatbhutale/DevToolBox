@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevToolBox - Ultimate JavaScript Tools</title>
+    
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- QR Code Lib -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+    <!-- PDF Lib (for PDF generation) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#4f46e5',
+                        secondary: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .tool-card { transition: all 0.3s ease; }
+        .tool-card:hover { transform: translateY(-4px); }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        .dark ::-webkit-scrollbar-track { background: #1f2937; }
+        ::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #555; }
+        .hidden-section { display: none; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- Navbar -->
+    <nav class="sticky top-0 z-50 bg-white/80 dark:bg-slate-800/80 backdrop-blur-md border-b border-slate-200 dark:border-slate-700">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center cursor-pointer" onclick="app.router('home')">
+                    <i class="fa-solid fa-toolbox text-primary text-2xl mr-2"></i>
+                    <span class="font-bold text-xl tracking-tight">DevToolBox</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" onclick="app.filterTools('all')" class="hover:text-primary transition">All Tools</a>
+                    <a href="#" onclick="app.filterTools('text')" class="hover:text-primary transition">Text</a>
+                    <a href="#" onclick="app.filterTools('image')" class="hover:text-primary transition">Images</a>
+                    <a href="#" onclick="app.filterTools('dev')" class="hover:text-primary transition">Developers</a>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button id="themeToggle" class="p-2 rounded-full hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                        <i class="fa-solid fa-moon dark:hidden"></i>
+                        <i class="fa-solid fa-sun hidden dark:inline text-yellow-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main id="mainContainer" class="flex-grow">
+        
+        <!-- HERO SECTION (Home View) -->
+        <div id="homeView">
+            <div class="relative bg-white dark:bg-slate-800 overflow-hidden">
+                <div class="max-w-7xl mx-auto">
+                    <div class="relative z-10 pb-8 bg-white dark:bg-slate-800 sm:pb-16 md:pb-20 lg:max-w-2xl lg:w-full lg:pb-28 xl:pb-32">
+                        <main class="mt-10 mx-auto max-w-7xl px-4 sm:mt-12 sm:px-6 md:mt-16 lg:mt-20 lg:px-8 xl:mt-28">
+                            <div class="sm:text-center lg:text-left">
+                                <h1 class="text-4xl tracking-tight font-extrabold text-slate-900 dark:text-white sm:text-5xl md:text-6xl">
+                                    <span class="block xl:inline">Every tool you need</span>
+                                    <span class="block text-primary">in one place.</span>
+                                </h1>
+                                <p class="mt-3 text-base text-slate-500 dark:text-slate-400 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl lg:mx-0">
+                                    Free online tools for developers and content creators. Parse JSON, format code, edit images, and convert units securely in your browser.
+                                </p>
+                            </div>
+                        </main>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Categories & Popular Tools -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">Popular Tools</h2>
+                    <div class="flex gap-2">
+                        <span class="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-semibold">20+ Tools</span>
+                        <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-xs font-semibold">Free</span>
+                    </div>
+                </div>
+                
+                <!-- Tools Grid -->
+                <div id="toolsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                    <!-- Cards Injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- TOOL VIEW (Hidden by default) -->
+        <div id="toolView" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <button onclick="app.router('home')" class="mb-6 flex items-center text-slate-500 hover:text-primary transition">
+                <i class="fa-solid fa-arrow-left mr-2"></i> Back to Tools
+            </button>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- Left: Tool Functionality (2/3 width) -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white dark:bg-slate-800 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 overflow-hidden">
+                        <div class="p-6 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+                            <h2 id="toolTitle" class="text-2xl font-bold flex items-center gap-2">
+                                <!-- Title injected -->
+                            </h2>
+                            <button onclick="app.resetTool()" class="text-sm text-red-500 hover:text-red-700">Reset</button>
+                        </div>
+                        <div id="toolWorkspace" class="p-6 min-h-[400px]">
+                            <!-- Specific Tool UI Injected Here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: SEO Content & Ads (1/3 width) -->
+                <div class="lg:col-span-1 space-y-6">
+                    <!-- Ad Placeholder -->
+                    <div class="bg-slate-200 dark:bg-slate-700 rounded-lg h-64 flex flex-col items-center justify-center text-slate-500">
+                        <span class="text-xs uppercase tracking-widest font-semibold mb-2">Advertisement</span>
+                        <div class="w-32 h-32 bg-slate-300 dark:bg-slate-600 rounded-full animate-pulse"></div>
+                    </div>
+
+                    <!-- Dynamic SEO Content -->
+                    <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700">
+                        <h3 class="text-lg font-bold mb-4">About this Tool</h3>
+                        <div id="seoContent" class="prose dark:prose-invert text-sm text-slate-600 dark:text-slate-300">
+                            <!-- Content Injected -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 mt-auto">
+        <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row justify-between items-center">
+            <p class="text-slate-500 text-sm">© 2024 DevToolBox. All rights reserved.</p>
+            <div class="flex space-x-6 mt-4 md:mt-0">
+                <a href="#" class="text-slate-400 hover:text-slate-500"><i class="fa-brands fa-github text-xl"></i></a>
+                <a href="#" class="text-slate-400 hover:text-slate-500"><i class="fa-brands fa-twitter text-xl"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- DATA & CONFIG ---
+        const categories = {
+            text: { label: 'Text Tools', icon: 'fa-font' },
+            dev: { label: 'Developer Tools', icon: 'fa-code' },
+            calc: { label: 'Calculators', icon: 'fa-calculator' },
+            image: { label: 'Image Tools', icon: 'fa-image' },
+            file: { label: 'File Tools', icon: 'fa-file' }
+        };
+
+        const tools = [
+            // Text Tools
+            { id: 'word-counter', name: 'Word Counter', cat: 'text', icon: 'fa-paragraph', desc: 'Count words, chars, and lines.' },
+            { id: 'case-converter', name: 'Case Converter', cat: 'text', icon: 'fa-text-height', desc: 'Convert text to Upper, Lower, Camel, etc.' },
+            { id: 'remove-spaces', name: 'Remove Spaces', cat: 'text', icon: 'fa-align-justify', desc: 'Minify text by removing extra whitespace.' },
+            { id: 'lorem-ipsum', name: 'Lorem Ipsum Gen', cat: 'text', icon: 'fa-quote-left', desc: 'Generate placeholder text.' },
+            
+            // Developer Tools
+            { id: 'password-gen', name: 'Password Generator', cat: 'dev', icon: 'fa-key', desc: 'Create secure, random passwords.' },
+            { id: 'json-format', name: 'JSON Formatter', cat: 'dev', icon: 'fa-brackets-curly', desc: 'Beautify or minify JSON data.' },
+            { id: 'url-encode', name: 'URL Encoder/Decoder', cat: 'dev', icon: 'fa-link', desc: 'Encode or decode URL strings.' },
+            { id: 'base64', name: 'Base64 Encoder', cat: 'dev', icon: 'fa-shield-halved', desc: 'Convert text/files to Base64.' },
+            { id: 'qr-gen', name: 'QR Code Generator', cat: 'dev', icon: 'fa-qrcode', desc: 'Create QR codes for URLs or text.' },
+            
+            // Calculators
+            { id: 'age-calc', name: 'Age Calculator', cat: 'calc', icon: 'fa-cake-candles', desc: 'Calculate exact age from DOB.' },
+            { id: 'emi-calc', name: 'EMI Calculator', cat: 'calc', icon: 'fa-coins', desc: 'Calculate loan EMIs easily.' },
+            { id: 'unit-conv', name: 'Unit Converter', cat: 'calc', icon: 'fa-ruler-combined', desc: 'Convert Length, Weight, and Temperature.' },
+            { id: 'timer', name: 'Stopwatch & Timer', cat: 'calc', icon: 'fa-stopwatch', desc: 'Countdown and count-up timer.' },
+            
+            // Image/File Tools
+            { id: 'img-compress', name: 'Image Compressor', cat: 'image', icon: 'fa-compress', desc: 'Reduce image size client-side.' },
+            { id: 'img-resize', name: 'Image Resizer', cat: 'image', icon: 'fa-expand', desc: 'Resize images to specific dimensions.' },
+            { id: 'img-base64', name: 'Image to Base64', cat: 'image', icon: 'fa-file-code', desc: 'Convert image files to Base64 strings.' },
+            { id: 'resume-pdf', name: 'Resume Builder', cat: 'file', icon: 'fa-file-pdf', desc: 'Create a simple resume and save as PDF.' },
+        ];
+
+        // --- APP ENGINE ---
+        const app = {
+            currentTool: null,
+
+            init: () => {
+                app.renderHome();
+                app.setupTheme();
+            },
+
+            setupTheme: () => {
+                const toggle = document.getElementById('themeToggle');
+                const html = document.documentElement;
+                
+                if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                    html.classList.add('dark');
+                }
+
+                toggle.addEventListener('click', () => {
+                    html.classList.toggle('dark');
+                    localStorage.theme = html.classList.contains('dark') ? 'dark' : 'light';
+                });
+            },
+
+            router: (route, id = null) => {
+                const home = document.getElementById('homeView');
+                const tool = document.getElementById('toolView');
+                
+                window.scrollTo(0, 0);
+
+                if (route === 'home') {
+                    home.classList.remove('hidden-section');
+                    tool.classList.add('hidden');
+                    app.currentTool = null;
+                } else if (route === 'tool') {
+                    home.classList.add('hidden-section');
+                    tool.classList.remove('hidden');
+                    app.loadTool(id);
+                }
+            },
+
+            renderHome: () => {
+                const grid = document.getElementById('toolsGrid');
+                grid.innerHTML = tools.map(t => `
+                    <div class="tool-card bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 cursor-pointer" onclick="app.router('tool', '${t.id}')">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 bg-indigo-50 dark:bg-slate-700 rounded-lg text-primary">
+                                <i class="fa-solid ${t.icon} text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">${categories[t.cat].label}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">${t.name}</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">${t.desc}</p>
+                    </div>
+                `).join('');
+            },
+
+            filterTools: (cat) => {
+                const grid = document.getElementById('toolsGrid');
+                const filtered = cat === 'all' ? tools : tools.filter(t => t.cat === cat);
+                grid.innerHTML = filtered.map(t => `
+                    <div class="tool-card bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 cursor-pointer" onclick="app.router('tool', '${t.id}')">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="p-3 bg-indigo-50 dark:bg-slate-700 rounded-lg text-primary">
+                                <i class="fa-solid ${t.icon} text-xl"></i>
+                            </div>
+                            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">${categories[t.cat].label}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">${t.name}</h3>
+                        <p class="text-sm text-slate-500 dark:text-slate-400 line-clamp-2">${t.desc}</p>
+                    </div>
+                `).join('');
+                document.getElementById('homeView').scrollIntoView({ behavior: 'smooth' });
+            },
+
+            loadTool: (id) => {
+                const toolData = tools.find(t => t.id === id);
+                if(!toolData) return;
+
+                app.currentTool = id;
+                document.getElementById('toolTitle').innerHTML = `<i class="fa-solid ${toolData.icon} text-primary"></i> ${toolData.name}`;
+                
+                // SEO Content Gen
+                const seoText = `
+                    <p>The <strong>${toolData.name}</strong> is a free, browser-based utility designed to help developers and users efficiently handle tasks related to ${categories[toolData.cat].label.toLowerCase()}.</p>
+                    <p class="mt-2"><strong>Key Features:</strong></p>
+                    <ul class="list-disc pl-5 mt-2 space-y-1">
+                        <li>Instant processing in your browser.</li>
+                        <li>No server-side uploads (privacy focused).</li>
+                        <li>Responsive and easy to use.</li>
+                        <li>Free for personal and commercial use.</li>
+                    </ul>
+                    <p class="mt-4">Simply use the interface on the left to get started. Results are generated in real-time or upon clicking the action button.</p>
+                `;
+                document.getElementById('seoContent').innerHTML = seoText;
+
+                // Render specific tool UI
+                const workspace = document.getElementById('toolWorkspace');
+                workspace.innerHTML = toolInterfaces[id] || '<p class="text-center text-gray-500">Tool interface loading...</p>';
+                
+                // Attach Listeners
+                setTimeout(() => {
+                    if(toolListeners[id]) toolListeners[id]();
+                }, 50);
+            },
+            
+            resetTool: () => {
+                if(app.currentTool) app.loadTool(app.currentTool);
+            }
+        };
+
+        // --- SPECIFIC TOOL UI & LOGIC ---
+
+        const toolInterfaces = {
+            'word-counter': `
+                <textarea id="wc-input" class="w-full h-64 p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:ring-2 focus:ring-primary outline-none resize-none font-mono" placeholder="Type or paste your text here..."></textarea>
+                <div class="grid grid-cols-3 gap-4 mt-4 text-center">
+                    <div class="bg-indigo-50 dark:bg-slate-700 p-3 rounded-lg"><div id="wc-words" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-slate-500">Words</div></div>
+                    <div class="bg-indigo-50 dark:bg-slate-700 p-3 rounded-lg"><div id="wc-chars" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-slate-500">Characters</div></div>
+                    <div class="bg-indigo-50 dark:bg-slate-700 p-3 rounded-lg"><div id="wc-lines" class="text-2xl font-bold text-primary">0</div><div class="text-xs text-slate-500">Lines</div></div>
+                </div>
+            `,
+            'case-converter': `
+                <textarea id="cc-input" class="w-full h-40 p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 outline-none mb-4" placeholder="Enter text..."></textarea>
+                <div class="flex flex-wrap gap-2 mb-4">
+                    <button class="cc-btn px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded hover:bg-primary hover:text-white transition" data-case="upper">UPPERCASE</button>
+                    <button class="cc-btn px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded hover:bg-primary hover:text-white transition" data-case="lower">lowercase</button>
+                    <button class="cc-btn px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded hover:bg-primary hover:text-white transition" data-case="sentence">Sentence case</button>
+                    <button class="cc-btn px-4 py-2 bg-slate-200 dark:bg-slate-700 rounded hover:bg-primary hover:text-white transition" data-case="title">Title Case</button>
+                </div>
+                <textarea id="cc-output" class="w-full h-40 p-4 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-600 outline-none" readonly placeholder="Result..."></textarea>
+            `,
+            'remove-spaces': `
+                <textarea id="rs-input" class="w-full h-48 p-4 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 outline-none mb-4" placeholder="Paste text with extra spaces..."></textarea>
+                <button id="rs-btn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-indigo-700 font-semibold mb-4">Remove Extra Spaces</button>
+                <textarea id="rs-output" class="w-full h-48 p-4 rounded-lg bg-slate-100 dark:bg-slate-950 border border-slate-300 dark:border-slate-600 outline-none" readonly></textarea>
+            `,
+            'password-gen': `
+                <div class="flex gap-4 mb-6">
+                    <input id="pg-output" type="text" class="flex-1 p-3 bg-slate-100 dark:bg-slate-950 border rounded-lg font-mono text-lg" readonly>
+                    <button id="pg-copy" class="px-6 bg-secondary text-white rounded-lg hover:bg-green-600"><i class="fa-regular fa-copy"></i></button>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <label>Length: <span id="pg-len-val">12</span></label>
+                        <input type="range" id="pg-len" min="6" max="32" value="12" class="w-1/2">
+                    </div>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="pg-upper" checked> Include Uppercase</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="pg-num" checked> Include Numbers</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" id="pg-sym" checked> Include Symbols</label>
+                    <button id="pg-gen" class="w-full py-3 mt-4 bg-primary text-white rounded-lg font-bold">Generate Password</button>
+                </div>
+            `,
+            'json-format': `
+                <div class="grid grid-cols-2 gap-4 h-[400px]">
+                    <textarea id="json-in" class="p-3 bg-slate-50 dark:bg-slate-900 border rounded-lg font-mono text-xs resize-none" placeholder="Paste JSON here..."></textarea>
+                    <textarea id="json-out" class="p-3 bg-slate-100 dark:bg-slate-950 border rounded-lg font-mono text-xs resize-none" readonly placeholder="Result..."></textarea>
+                </div>
+                <div class="flex gap-2 mt-4">
+                    <button id="json-fmt-btn" class="flex-1 py-2 bg-primary text-white rounded">Format (Pretty)</button>
+                    <button id="json-min-btn" class="flex-1 py-2 bg-slate-500 text-white rounded">Minify</button>
+                </div>
+            `,
+            'url-encode': `
+                <textarea id="url-in" class="w-full h-32 p-3 bg-slate-50 dark:bg-slate-900 border rounded-lg mb-4 font-mono" placeholder="Enter URL string..."></textarea>
+                <div class="flex gap-2 mb-4">
+                    <button id="url-enc-btn" class="flex-1 py-2 bg-primary text-white rounded">Encode</button>
+                    <button id="url-dec-btn" class="flex-1 py-2 bg-secondary text-white rounded">Decode</button>
+                </div>
+                <textarea id="url-out" class="w-full h-32 p-3 bg-slate-100 dark:bg-slate-950 border rounded-lg font-mono" readonly></textarea>
+            `,
+            'qr-gen': `
+                <div class="flex flex-col items-center">
+                    <input type="text" id="qr-input" class="w-full p-3 border rounded-lg mb-4 dark:bg-slate-900 dark:border-slate-600" placeholder="Enter URL or Text">
+                    <button id="qr-btn" class="px-8 py-2 bg-primary text-white rounded mb-6">Generate QR</button>
+                    <canvas id="qr-canvas" class="border p-2 bg-white rounded shadow-sm"></canvas>
+                </div>
+            `,
+            'lorem-ipsum': `
+                <div class="flex gap-4 items-center mb-4">
+                    <label>Paragraphs:</label>
+                    <input type="number" id="li-count" value="3" min="1" max="20" class="border p-2 rounded w-20 dark:bg-slate-900">
+                    <button id="li-btn" class="px-6 py-2 bg-primary text-white rounded">Generate</button>
+                </div>
+                <div id="li-out" class="p-4 bg-slate-50 dark:bg-slate-900 border rounded-lg h-64 overflow-y-auto text-sm leading-relaxed"></div>
+            `,
+            'emi-calc': `
+                <div class="space-y-4 max-w-md mx-auto">
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Loan Amount</label>
+                        <input type="number" id="emi-amount" class="w-full p-2 border rounded dark:bg-slate-900" placeholder="e.g. 100000">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Interest Rate (%)</label>
+                        <input type="number" id="emi-rate" class="w-full p-2 border rounded dark:bg-slate-900" placeholder="e.g. 10">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-1">Tenure (Months)</label>
+                        <input type="number" id="emi-months" class="w-full p-2 border rounded dark:bg-slate-900" placeholder="e.g. 12">
+                    </div>
+                    <button id="emi-btn" class="w-full py-2 bg-primary text-white rounded">Calculate</button>
+                    <div id="emi-result" class="mt-4 p-4 bg-green-50 dark:bg-green-900 rounded hidden text-center">
+                        <p class="text-sm">Monthly EMI</p>
+                        <p class="text-3xl font-bold text-green-600 dark:text-green-300" id="emi-val">0.00</p>
+                    </div>
+                </div>
+            `,
+            'age-calc': `
+                <div class="flex flex-col gap-4 max-w-sm mx-auto">
+                    <label>Date of Birth</label>
+                    <input type="date" id="age-dob" class="p-3 border rounded dark:bg-slate-900">
+                    <button id="age-btn" class="py-2 bg-primary text-white rounded">Calculate Age</button>
+                    <div id="age-result" class="text-center font-bold text-xl mt-4"></div>
+                </div>
+            `,
+            'img-base64': `
+                <div class="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-lg p-8 text-center" id="drop-zone">
+                    <i class="fa-solid fa-cloud-arrow-up text-4xl text-slate-400 mb-2"></i>
+                    <p>Click to upload or drag image here</p>
+                    <input type="file" id="ib-file" class="hidden" accept="image/*">
+                </div>
+                <textarea id="ib-out" class="w-full h-40 mt-4 p-3 border rounded text-xs font-mono dark:bg-slate-900" readonly placeholder="Base64 output string..."></textarea>
+                <button id="ib-copy" class="mt-2 text-primary hover:underline">Copy to Clipboard</button>
+            `,
+            'unit-conv': `
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <select id="uc-type" class="p-2 border rounded dark:bg-slate-900">
+                        <option value="length">Length (m to ft)</option>
+                        <option value="weight">Weight (kg to lbs)</option>
+                        <option value="temp">Temp (C to F)</option>
+                    </select>
+                </div>
+                <div class="flex gap-4 items-center">
+                    <input type="number" id="uc-in" class="w-full p-2 border rounded dark:bg-slate-900" placeholder="Input">
+                    <span class="font-bold">=</span>
+                    <input type="number" id="uc-out" class="w-full p-2 border rounded dark:bg-slate-900 bg-slate-100" readonly placeholder="Output">
+                </div>
+            `,
+            'base64': `
+                <div class="grid grid-cols-2 gap-4 h-[300px]">
+                    <textarea id="b64-in" class="p-3 border rounded dark:bg-slate-900 resize-none" placeholder="Text to encode/decode"></textarea>
+                    <textarea id="b64-out" class="p-3 bg-slate-100 dark:bg-slate-950 border rounded resize-none" readonly></textarea>
+                </div>
+                <div class="flex gap-4 mt-4">
+                    <button id="b64-enc" class="flex-1 py-2 bg-primary text-white rounded">Encode to Base64</button>
+                    <button id="b64-dec" class="flex-1 py-2 bg-secondary text-white rounded">Decode from Base64</button>
+                </div>
+            `,
+            'timer': `
+                <div class="text-center py-10">
+                    <div id="timer-display" class="text-6xl font-mono font-bold mb-8 tracking-wider">00:00:00</div>
+                    <div class="flex justify-center gap-4">
+                        <button id="timer-start" class="px-8 py-3 bg-green-500 text-white rounded-full text-lg shadow-lg hover:bg-green-600 transition">Start</button>
+                        <button id="timer-stop" class="px-8 py-3 bg-red-500 text-white rounded-full text-lg shadow-lg hover:bg-red-600 transition">Stop</button>
+                        <button id="timer-reset" class="px-8 py-3 bg-slate-500 text-white rounded-full text-lg shadow-lg hover:bg-slate-600 transition">Reset</button>
+                    </div>
+                </div>
+            `,
+            'img-compress': `
+                <div class="space-y-4">
+                    <input type="file" id="ic-file" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    <div class="flex items-center gap-4">
+                        <label>Quality (0-1):</label>
+                        <input type="range" id="ic-qual" min="0.1" max="1" step="0.1" value="0.7" class="flex-1">
+                        <span id="ic-qual-val">0.7</span>
+                    </div>
+                    <button id="ic-btn" class="px-6 py-2 bg-primary text-white rounded">Compress & Download</button>
+                    <div id="ic-preview" class="mt-4 hidden">
+                        <p class="text-sm font-bold">Preview:</p>
+                        <img id="ic-img-res" class="max-w-full h-auto border rounded shadow">
+                    </div>
+                </div>
+            `,
+             'img-resize': `
+                <div class="space-y-4">
+                    <input type="file" id="ir-file" accept="image/*" class="mb-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <input type="number" id="ir-w" placeholder="Width (px)" class="p-2 border rounded dark:bg-slate-900">
+                        <input type="number" id="ir-h" placeholder="Height (px)" class="p-2 border rounded dark:bg-slate-900">
+                    </div>
+                    <button id="ir-btn" class="px-6 py-2 bg-primary text-white rounded">Resize & Download</button>
+                </div>
+            `,
+            'resume-pdf': `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <input id="res-name" class="p-2 border rounded dark:bg-slate-900" placeholder="Full Name">
+                    <input id="res-title" class="p-2 border rounded dark:bg-slate-900" placeholder="Job Title">
+                    <input id="res-email" class="p-2 border rounded dark:bg-slate-900" placeholder="Email">
+                    <input id="res-phone" class="p-2 border rounded dark:bg-slate-900" placeholder="Phone">
+                </div>
+                <textarea id="res-summary" class="w-full p-2 border rounded mt-4 h-24 dark:bg-slate-900" placeholder="Professional Summary"></textarea>
+                <textarea id="res-exp" class="w-full p-2 border rounded mt-4 h-32 dark:bg-slate-900" placeholder="Experience (Bullet points)"></textarea>
+                <button id="res-btn" class="w-full py-3 bg-primary text-white rounded mt-4 font-bold hover:bg-indigo-700">Download PDF</button>
+            `
+        };
+
+        const toolListeners = {
+            'word-counter': () => {
+                const input = document.getElementById('wc-input');
+                input.addEventListener('input', () => {
+                    const val = input.value;
+                    document.getElementById('wc-chars').innerText = val.length;
+                    document.getElementById('wc-words').innerText = val.trim() === '' ? 0 : val.trim().split(/\s+/).length;
+                    document.getElementById('wc-lines').innerText = val.trim() === '' ? 0 : val.split(/\n/).length;
+                });
+            },
+            'case-converter': () => {
+                const input = document.getElementById('cc-input');
+                const out = document.getElementById('cc-output');
+                document.querySelectorAll('.cc-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const type = btn.dataset.case;
+                        const val = input.value;
+                        if(type === 'upper') out.value = val.toUpperCase();
+                        if(type === 'lower') out.value = val.toLowerCase();
+                        if(type === 'title') out.value = val.replace(/\w\S*/g, (w) => (w.replace(/^\w/, (c) => c.toUpperCase())));
+                        if(type === 'sentence') out.value = val.charAt(0).toUpperCase() + val.slice(1).toLowerCase();
+                    });
+                });
+            },
+            'remove-spaces': () => {
+                document.getElementById('rs-btn').addEventListener('click', () => {
+                    const raw = document.getElementById('rs-input').value;
+                    document.getElementById('rs-output').value = raw.replace(/\s+/g, ' ').trim();
+                });
+            },
+            'password-gen': () => {
+                const slider = document.getElementById('pg-len');
+                const valDisplay = document.getElementById('pg-len-val');
+                slider.addEventListener('input', () => valDisplay.innerText = slider.value);
+                
+                document.getElementById('pg-gen').addEventListener('click', () => {
+                    const len = parseInt(slider.value);
+                    const upper = document.getElementById('pg-upper').checked;
+                    const num = document.getElementById('pg-num').checked;
+                    const sym = document.getElementById('pg-sym').checked;
+                    
+                    let chars = 'abcdefghijklmnopqrstuvwxyz';
+                    if(upper) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+                    if(num) chars += '0123456789';
+                    if(sym) chars += '!@#$%^&*()_+';
+                    
+                    let pass = '';
+                    for(let i=0; i<len; i++) pass += chars.charAt(Math.floor(Math.random() * chars.length));
+                    document.getElementById('pg-output').value = pass;
+                });
+                document.getElementById('pg-copy').addEventListener('click', () => {
+                    navigator.clipboard.writeText(document.getElementById('pg-output').value);
+                    alert('Copied!');
+                });
+            },
+            'json-format': () => {
+                document.getElementById('json-fmt-btn').addEventListener('click', () => {
+                    try {
+                        const obj = JSON.parse(document.getElementById('json-in').value);
+                        document.getElementById('json-out').value = JSON.stringify(obj, null, 4);
+                    } catch(e) { document.getElementById('json-out').value = "Invalid JSON"; }
+                });
+                document.getElementById('json-min-btn').addEventListener('click', () => {
+                    try {
+                        const obj = JSON.parse(document.getElementById('json-in').value);
+                        document.getElementById('json-out').value = JSON.stringify(obj);
+                    } catch(e) { document.getElementById('json-out').value = "Invalid JSON"; }
+                });
+            },
+            'url-encode': () => {
+                document.getElementById('url-enc-btn').addEventListener('click', () => {
+                    document.getElementById('url-out').value = encodeURIComponent(document.getElementById('url-in').value);
+                });
+                document.getElementById('url-dec-btn').addEventListener('click', () => {
+                    document.getElementById('url-out').value = decodeURIComponent(document.getElementById('url-in').value);
+                });
+            },
+            'base64': () => {
+                document.getElementById('b64-enc').addEventListener('click', () => {
+                    try { document.getElementById('b64-out').value = btoa(document.getElementById('b64-in').value); }
+                    catch(e) { alert("Invalid input for Base64"); }
+                });
+                document.getElementById('b64-dec').addEventListener('click', () => {
+                    try { document.getElementById('b64-out').value = atob(document.getElementById('b64-in').value); }
+                    catch(e) { alert("Invalid Base64 string"); }
+                });
+            },
+            'qr-gen': () => {
+                document.getElementById('qr-btn').addEventListener('click', () => {
+                    const text = document.getElementById('qr-input').value;
+                    if(!text) return;
+                    new QRious({
+                        element: document.getElementById('qr-canvas'),
+                        value: text,
+                        size: 200
+                    });
+                });
+            },
+            'lorem-ipsum': () => {
+                const lorem = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. ";
+                document.getElementById('li-btn').addEventListener('click', () => {
+                    const count = document.getElementById('li-count').value;
+                    let out = '';
+                    for(let i=0; i<count; i++) out += `<p class="mb-2">${lorem}</p>`;
+                    document.getElementById('li-out').innerHTML = out;
+                });
+            },
+            'emi-calc': () => {
+                document.getElementById('emi-btn').addEventListener('click', () => {
+                    const P = parseFloat(document.getElementById('emi-amount').value);
+                    const r = parseFloat(document.getElementById('emi-rate').value) / 12 / 100;
+                    const n = parseFloat(document.getElementById('emi-months').value);
+                    
+                    if(P && r && n) {
+                        const emi = (P * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                        document.getElementById('emi-val').innerText = emi.toFixed(2);
+                        document.getElementById('emi-result').classList.remove('hidden');
+                    }
+                });
+            },
+            'age-calc': () => {
+                document.getElementById('age-btn').addEventListener('click', () => {
+                    const dob = new Date(document.getElementById('age-dob').value);
+                    const diff = Date.now() - dob.getTime();
+                    const ageDate = new Date(diff); 
+                    const age = Math.abs(ageDate.getUTCFullYear() - 1970);
+                    if(age) document.getElementById('age-result').innerText = `You are ${age} years old.`;
+                });
+            },
+            'unit-conv': () => {
+                const input = document.getElementById('uc-in');
+                const type = document.getElementById('uc-type');
+                const btn = () => {
+                    const val = parseFloat(input.value);
+                    const t = type.value;
+                    let res = 0;
+                    if(t === 'length') res = val * 3.28084; // m to ft
+                    if(t === 'weight') res = val * 2.20462; // kg to lbs
+                    if(t === 'temp') res = (val * 9/5) + 32; // C to F
+                    document.getElementById('uc-out').value = isNaN(res) ? '' : res.toFixed(2);
+                };
+                input.addEventListener('input', btn);
+                type.addEventListener('change', btn);
+            },
+            'timer': () => {
+                let interval;
+                let seconds = 0;
+                const display = document.getElementById('timer-display');
+                
+                const format = (s) => {
+                    const date = new Date(0);
+                    date.setSeconds(s);
+                    return date.toISOString().substr(11, 8);
+                };
+                
+                document.getElementById('timer-start').addEventListener('click', () => {
+                    clearInterval(interval);
+                    interval = setInterval(() => {
+                        seconds++;
+                        display.innerText = format(seconds);
+                    }, 1000);
+                });
+                document.getElementById('timer-stop').addEventListener('click', () => clearInterval(interval));
+                document.getElementById('timer-reset').addEventListener('click', () => {
+                    clearInterval(interval);
+                    seconds = 0;
+                    display.innerText = "00:00:00";
+                });
+            },
+            'img-base64': () => {
+                const input = document.getElementById('ib-file');
+                const drop = document.getElementById('drop-zone');
+                
+                drop.addEventListener('click', () => input.click());
+                
+                input.addEventListener('change', (e) => {
+                    const file = e.target.files[0];
+                    if(!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (evt) => document.getElementById('ib-out').value = evt.target.result;
+                    reader.readAsDataURL(file);
+                });
+                document.getElementById('ib-copy').addEventListener('click', () => {
+                    navigator.clipboard.writeText(document.getElementById('ib-out').value);
+                    alert("Copied!");
+                });
+            },
+            'img-compress': () => {
+                const slider = document.getElementById('ic-qual');
+                slider.addEventListener('input', () => document.getElementById('ic-qual-val').innerText = slider.value);
+                
+                document.getElementById('ic-btn').addEventListener('click', () => {
+                    const file = document.getElementById('ic-file').files[0];
+                    if(!file) return;
+                    
+                    const qual = parseFloat(slider.value);
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.src = e.target.result;
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = img.width;
+                            canvas.height = img.height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0);
+                            
+                            const dataUrl = canvas.toDataURL('image/jpeg', qual);
+                            const preview = document.getElementById('ic-img-res');
+                            preview.src = dataUrl;
+                            document.getElementById('ic-preview').classList.remove('hidden');
+                            
+                            const link = document.createElement('a');
+                            link.download = 'compressed-image.jpg';
+                            link.href = dataUrl;
+                            link.click();
+                        };
+                    };
+                });
+            },
+            'img-resize': () => {
+                document.getElementById('ir-btn').addEventListener('click', () => {
+                    const file = document.getElementById('ir-file').files[0];
+                    const w = parseInt(document.getElementById('ir-w').value);
+                    const h = parseInt(document.getElementById('ir-h').value);
+                    if(!file || !w || !h) return alert("Fill all fields");
+
+                    const reader = new FileReader();
+                    reader.readAsDataURL(file);
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.src = e.target.result;
+                        img.onload = () => {
+                            const canvas = document.createElement('canvas');
+                            canvas.width = w;
+                            canvas.height = h;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, w, h);
+                            
+                            const link = document.createElement('a');
+                            link.download = 'resized-image.png';
+                            link.href = canvas.toDataURL();
+                            link.click();
+                        };
+                    };
+                });
+            },
+            'resume-pdf': () => {
+                document.getElementById('res-btn').addEventListener('click', () => {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    const name = document.getElementById('res-name').value || "Your Name";
+                    const title = document.getElementById('res-title').value || "Professional Title";
+                    const email = document.getElementById('res-email').value;
+                    const phone = document.getElementById('res-phone').value;
+                    const summary = document.getElementById('res-summary').value;
+                    const exp = document.getElementById('res-exp').value;
+                    
+                    doc.setFontSize(22);
+                    doc.text(name, 20, 20);
+                    
+                    doc.setFontSize(16);
+                    doc.setTextColor(100);
+                    doc.text(title, 20, 30);
+                    
+                    doc.setFontSize(10);
+                    doc.setTextColor(0);
+                    doc.text(`${email} | ${phone}`, 20, 40);
+                    
+                    doc.line(20, 45, 190, 45);
+                    
+                    doc.setFontSize(14);
+                    doc.text("Summary", 20, 55);
+                    doc.setFontSize(10);
+                    const splitSummary = doc.splitTextToSize(summary, 170);
+                    doc.text(splitSummary, 20, 62);
+                    
+                    let yPos = 62 + (splitSummary.length * 5) + 10;
+                    
+                    doc.setFontSize(14);
+                    doc.text("Experience", 20, yPos);
+                    doc.setFontSize(10);
+                    const splitExp = doc.splitTextToSize(exp, 170);
+                    doc.text(splitExp, 20, yPos + 7);
+                    
+                    doc.save('resume.pdf');
+                });
+            }
+        };
+
+        // Initialize App
+        window.addEventListener('DOMContentLoaded', app.init);
+
+    </script>
+</body>
+</html>
